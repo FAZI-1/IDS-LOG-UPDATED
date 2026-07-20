@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>IDSLog v1.1</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Investigational Drug Service</p>
+      <h1>IDSLog</h1>
+      <p class="subtitle">Investigational Drug Inventory & Dispensing Log</p>
+    </div>
+    <button id="adminToggle" class="secondary-btn">Administrator Login</button>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <article class="stat-card">
+        <span>Active Medications</span>
+        <strong id="activeMedicationCount">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>Total Units Remaining</span>
+        <strong id="totalRemaining">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>Low Stock Items</span>
+        <strong id="lowStockCount">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>Dispensing Records</span>
+        <strong id="recordCount">0</strong>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Quick Entry</p>
+          <h2>Record Dispensing</h2>
+        </div>
+        <span class="badge">No patient data required</span>
+      </div>
+
+      <form id="dispenseForm" class="form-grid">
+        <label>
+          Search Medication
+          <input id="medicationSearch" type="search" placeholder="Type medication name..." autocomplete="off" />
+        </label>
+
+        <label>
+          Select Medication
+          <select id="medicationSelect" required></select>
+        </label>
+
+        <label>
+          Dose
+          <input id="doseInput" type="text" placeholder="e.g. 200 mg" required />
+        </label>
+
+        <label>
+          Dispensed Quantity
+          <input id="quantityInput" type="number" min="1" step="1" placeholder="e.g. 1" required />
+        </label>
+
+        <label>
+          Current Remaining
+          <input id="currentRemaining" type="text" readonly />
+        </label>
+
+        <label>
+          Remaining After Dispensing
+          <input id="remainingPreview" type="text" readonly />
+        </label>
+
+        <label class="full-width">
+          Pharmacist Name / Initials
+          <input id="signatureInput" type="text" maxlength="40" placeholder="e.g. AH" required />
+        </label>
+
+        <div class="full-width actions">
+          <button class="primary-btn" type="submit">Save Dispensing Record</button>
+          <button class="secondary-btn" id="clearForm" type="button">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Inventory</p>
+          <h2>Medication Stock</h2>
+        </div>
+        <input id="inventorySearch" class="compact-search" type="search" placeholder="Search inventory..." />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Medication</th>
+              <th>Default Dose</th>
+              <th>Remaining</th>
+              <th>Status</th>
+              <th>Last Updated</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Documentation</p>
+          <h2>Dispensing History</h2>
+        </div>
+        <div class="actions">
+          <button id="exportCsv" class="secondary-btn">Export CSV</button>
+          <button id="printReport" class="secondary-btn">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Medication</th>
+              <th>Dose</th>
+              <th>Dispensed</th>
+              <th>Remaining</th>
+              <th>Pharmacist</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="adminPanel" class="panel hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Administration</p>
+          <h2>Manage IDSLog</h2>
+        </div>
+        <span class="badge warning">Changes are stored locally</span>
+      </div>
+
+      <div class="admin-grid">
+        <form id="medicationForm" class="admin-card">
+          <h3>Add Medication</h3>
+          <label>
+            Medication Name
+            <input id="newMedicationName" type="text" required />
+          </label>
+          <label>
+            Default Dose
+            <input id="newMedicationDose" type="text" placeholder="e.g. 100 mg" />
+          </label>
+          <label>
+            Initial Quantity
+            <input id="newMedicationQuantity" type="number" min="0" step="1" required />
+          </label>
+          <label>
+            Low Stock Threshold
+            <input id="newMedicationThreshold" type="number" min="0" step="1" value="2" required />
+          </label>
+          <button class="primary-btn" type="submit">Add Medication</button>
+        </form>
+
+        <form id="supplyForm" class="admin-card">
+          <h3>Add Supply</h3>
+          <label>
+            Medication
+            <select id="supplyMedication" required></select>
+          </label>
+          <label>
+            Quantity Added
+            <input id="supplyQuantity" type="number" min="1" step="1" required />
+          </label>
+          <label>
+            Batch Number
+            <input id="supplyBatch" type="text" placeholder="Optional" />
+          </label>
+          <label>
+            Expiry Date
+            <input id="supplyExpiry" type="date" />
+          </label>
+          <label>
+            Added By
+            <input id="supplySignature" type="text" maxlength="40" required />
+          </label>
+          <button class="primary-btn" type="submit">Add Supply</button>
+        </form>
+
+
+        <div class="admin-card management-card">
+          <div class="section-heading compact-heading">
+            <div>
+              <h3>Medication Management</h3>
+              <p class="helper-text">Edit, archive, restore, or delete unused medications.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="management-table">
+              <thead>
+                <tr>
+                  <th>Medication</th>
+                  <th>Dose</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="medicationManagementBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h3>Data Management</h3>
+          <button id="backupData" class="secondary-btn full-btn">Download Backup</button>
+          <label class="file-label">
+            Restore Backup
+            <input id="restoreData" type="file" accept=".json,application/json" />
+          </label>
+          <button id="resetDemo" class="danger-btn full-btn">Reset Demo Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <dialog id="adminLoginDialog">
+    <form id="adminLoginForm" class="dialog-card">
+      <h2 id="adminLoginTitle">Administrator Login</h2>
+      <p id="adminLoginHelp" class="helper-text"></p>
+      <label>
+        Admin Password
+        <input id="adminPasswordInput" type="password" autocomplete="current-password" required />
+      </label>
+      <label id="confirmPasswordLabel" class="hidden">
+        Confirm Password
+        <input id="adminPasswordConfirm" type="password" autocomplete="new-password" />
+      </label>
+      <div class="actions">
+        <button type="button" class="secondary-btn" id="cancelAdminLogin">Cancel</button>
+        <button type="submit" class="primary-btn">Continue</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="editMedicationDialog">
+    <form id="editMedicationForm" class="dialog-card">
+      <h2>Edit Medication</h2>
+      <input id="editMedicationId" type="hidden" />
+      <label>
+        Medication Name
+        <input id="editMedicationName" type="text" required />
+      </label>
+      <label>
+        Default Dose
+        <input id="editMedicationDefaultDose" type="text" />
+      </label>
+      <label>
+        Low Stock Threshold
+        <input id="editMedicationThreshold" type="number" min="0" step="1" required />
+      </label>
+      <label>
+        Changed By
+        <input id="editMedicationSignature" type="text" maxlength="40" required />
+      </label>
+      <label>
+        Reason for Change
+        <textarea id="editMedicationReason" rows="3" required></textarea>
+      </label>
+      <div class="actions">
+        <button type="button" class="secondary-btn" id="cancelMedicationEdit">Cancel</button>
+        <button type="submit" class="primary-btn">Save Changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="editDialog">
+    <form id="editRecordForm" method="dialog" class="dialog-card">
+      <h2>Edit Dispensing Record</h2>
+      <input id="editRecordId" type="hidden" />
+      <label>
+        Medication
+        <select id="editMedication" required></select>
+      </label>
+      <label>
+        Dose
+        <input id="editDose" type="text" required />
+      </label>
+      <label>
+        Dispensed Quantity
+        <input id="editQuantity" type="number" min="1" required />
+      </label>
+      <label>
+        Pharmacist Name / Initials
+        <input id="editSignature" type="text" required />
+      </label>
+      <label>
+        Reason for Correction
+        <textarea id="editReason" rows="3" required></textarea>
+      </label>
+      <div class="actions">
+        <button type="button" class="secondary-btn" id="cancelEdit">Cancel</button>
+        <button type="submit" class="primary-btn">Save Correction</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer>
+    IDSLog v1.1 · Investigational Drug Inventory & Dispensing Log
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
